@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Будешь моей валентинкой?</title>
+  <style>
+    :root { --bg:#ffd6e7; --card:#fff; --yes:#ff3d7f; --no:#222; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      background: radial-gradient(circle at top, #ffe6f0, var(--bg));
+      font-family: -apple-system, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .card{
+      width:min(560px, 92vw);
+      background:var(--card);
+      border-radius:24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.12);
+      padding:28px 22px 22px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .emoji{
+      width:86px; height:86px; margin:0 auto 8px;
+      display:grid; place-items:center;
+      border-radius:999px;
+      background: #fff3f8;
+      font-size:46px;
+    }
+    h1{ margin: 10px 0 16px; font-size: 28px; }
+    p{ margin: 0 0 16px; color:#555; }
+    .stage{
+      position:relative;
+      height: 180px;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,61,127,.06), transparent);
+      border: 1px dashed rgba(0,0,0,.08);
+      margin-top: 10px;
+    }
+    button{
+      border:0; cursor:pointer;
+      padding:14px 22px;
+      border-radius:14px;
+      font-size:18px;
+      font-weight:700;
+      position:absolute;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    #yes{
+      background:var(--yes);
+      color:white;
+      left: 50%;
+      transform: translateX(-120%);
+      top: 58%;
+      box-shadow: 0 10px 20px rgba(255,61,127,.35);
+    }
+    #no{
+      background:#f3f3f3;
+      color:var(--no);
+      left: 50%;
+      transform: translateX(20%);
+      top: 58%;
+    }
+    .hint{
+      margin-top: 10px;
+      font-size: 12px;
+      color:#777;
+    }
+    .hearts{
+      position:absolute; inset:0; pointer-events:none; opacity:.0;
+      transition: opacity .2s ease;
+    }
+    .hearts.show{ opacity:1; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="emoji">🐱💘</div>
+    <h1 id="title">Лиза, хочешь открою секрет?</h1>
+    <p>Выбирай честно 😇</p>
+
+    <div class="stage" id="stage">
+      <button id="yes">Да</button>
+      <button id="no">Нет</button>
+      <div class="hearts" id="hearts"></div>
+    </div>
+
+    <div class="hint">* «Нет» иногда стесняется и убегает 🙂</div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const noBtn  = document.getElementById('no');
+    const yesBtn = document.getElementById('yes');
+    const title  = document.getElementById('title');
+    const hearts = document.getElementById('hearts');
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function moveNo(){
+      const s = stage.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // границы внутри "сцены"
+      const pad = 10;
+      const maxX = s.width  - b.width  - pad;
+      const maxY = s.height - b.height - pad;
+
+      // случайная позиция
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noBtn.style.left = `${clamp(x, pad, maxX)}px`;
+      noBtn.style.top  = `${clamp(y, pad, maxY)}px`;
+      noBtn.style.transform = `translate(0,0)`;
+    }
+
+    // На ПК: убегает при наведении
+    noBtn.addEventListener('mouseenter', moveNo);
+
+    // На телефоне: убегает при попытке нажать
+    noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNo(); }, {passive:false});
+    noBtn.addEventListener('click', moveNo);
+
+    function confettiHearts(){
+      hearts.classList.add('show');
+      hearts.innerHTML = '';
+      const count = 18;
+      for(let i=0;i<count;i++){
+        const span = document.createElement('span');
+        span.textContent = Math.random() > 0.5 ? '💖' : '💘';
+        span.style.position = 'absolute';
+        span.style.left = `${Math.random()*100}%`;
+        span.style.top  = `${60 + Math.random()*30}%`;
+        span.style.fontSize = `${18 + Math.random()*18}px`;
+        span.style.transform = `translate(-50%, -50%)`;
+        span.style.opacity = '0';
+        span.style.transition = 'transform 900ms ease, opacity 200ms ease';
+        hearts.appendChild(span);
+
+        requestAnimationFrame(() => {
+          span.style.opacity = '1';
+          span.style.transform = `translate(-50%, -220px) rotate(${(Math.random()*120-60)}deg)`;
+        });
+
+        setTimeout(() => span.remove(), 1000);
+      }
+      setTimeout(()=>hearts.classList.remove('show'), 1100);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      title.textContent = 'Ура! 💞 Я люблю тебя 😉';
+      confettiHearts();
+      // Можно открыть ссылку на подарок/чат:
+      // window.location.href = "https://t.me/...";
+    });
+  </script>
+</body>
+</html>
